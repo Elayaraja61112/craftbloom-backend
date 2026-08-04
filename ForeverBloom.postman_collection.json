@@ -1,0 +1,915 @@
+{
+  "info": {
+    "name": "ForeverBloom API",
+    "description": "REST API collection for the ForeverBloom e-commerce backend.\n\nSetup:\n1. Update the baseUrl variable to your server (default http://localhost:8080).\n2. Run \"Auth > Register\" and \"Auth > Login\" to obtain a JWT. The login response token is stored automatically into the `token` collection variable.\n3. Run \"Auth > Admin Login\" with an admin account (or set the `adminToken` variable manually) for ADMIN endpoints.\n4. Most requests require an authenticated Bearer token.\n\nEnvelope: every response is wrapped in { success, message, data }.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "adminToken", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Demo\",\n  \"lastName\": \"User\",\n  \"email\": \"demo@foreverbloom.com\",\n  \"password\": \"password123\",\n  \"phone\": \"+91 9876543210\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@foreverbloom.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.data && json.data.token) {",
+                  "  pm.collectionVariables.set('token', json.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin Login",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@foreverbloom.com\",\n  \"password\": \"admin12345\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.data && json.data.token) {",
+                  "  pm.collectionVariables.set('adminToken', json.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Me (current user)",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@foreverbloom.com\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/forgot-password", "host": ["{{baseUrl}}"], "path": ["api", "auth", "forgot-password"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"<token-from-email>\",\n  \"newPassword\": \"newPassword123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/reset-password", "host": ["{{baseUrl}}"], "path": ["api", "auth", "reset-password"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "List products",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/products?page=0&size=10&sortBy=id&sortDir=asc",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"],
+              "query": [
+                { "key": "categoryId", "value": "", "disabled": true },
+                { "key": "keyword", "value": "", "disabled": true },
+                { "key": "minPrice", "value": "", "disabled": true },
+                { "key": "maxPrice", "value": "", "disabled": true },
+                { "key": "featured", "value": "", "disabled": true },
+                { "key": "inStock", "value": "", "disabled": true },
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" },
+                { "key": "sortBy", "value": "id" },
+                { "key": "sortDir", "value": "asc" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Featured products",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/products/featured?page=0&size=10", "host": ["{{baseUrl}}"], "path": ["api", "products", "featured"] }
+          },
+          "response": []
+        },
+        {
+          "name": "New arrivals",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/products/new-arrivals?page=0&size=10", "host": ["{{baseUrl}}"], "path": ["api", "products", "new-arrivals"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Get product by id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/products/1", "host": ["{{baseUrl}}"], "path": ["api", "products", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Products by category",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/products/category/1?page=0&size=10", "host": ["{{baseUrl}}"], "path": ["api", "products", "category", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Search products",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/products/search?keyword=rose&page=0&size=10", "host": ["{{baseUrl}}"], "path": ["api", "products", "search"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Create product (ADMIN)",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Red Rose Bouquet\",\n  \"description\": \"A dozen fresh red roses.\",\n  \"price\": 999.0,\n  \"discountPrice\": 899.0,\n  \"stockQuantity\": 50,\n  \"imageUrl\": \"https://example.com/rose.jpg\",\n  \"categoryId\": 1,\n  \"featured\": true,\n  \"active\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/products", "host": ["{{baseUrl}}"], "path": ["api", "products"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Update product (ADMIN)",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Red Rose Bouquet\",\n  \"description\": \"A dozen fresh red roses, updated.\",\n  \"price\": 1099.0,\n  \"stockQuantity\": 40,\n  \"categoryId\": 1,\n  \"featured\": true,\n  \"active\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/products/1", "host": ["{{baseUrl}}"], "path": ["api", "products", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete product (ADMIN)",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/api/products/1", "host": ["{{baseUrl}}"], "path": ["api", "products", "1"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "List categories",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/categories", "host": ["{{baseUrl}}"], "path": ["api", "categories"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Get category by id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/categories/1", "host": ["{{baseUrl}}"], "path": ["api", "categories", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Products in category",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/categories/1/products?page=0&size=10", "host": ["{{baseUrl}}"], "path": ["api", "categories", "1", "products"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Create category (ADMIN)",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bouquets\",\n  \"description\": \"Curated flower bouquets.\",\n  \"imageUrl\": \"https://example.com/bouquets.jpg\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/categories", "host": ["{{baseUrl}}"], "path": ["api", "categories"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Update category (ADMIN)",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bouquets\",\n  \"description\": \"Curated flower bouquets, updated.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/categories/1", "host": ["{{baseUrl}}"], "path": ["api", "categories", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete category (ADMIN)",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/api/categories/1", "host": ["{{baseUrl}}"], "path": ["api", "categories", "1"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Cart",
+      "item": [
+        {
+          "name": "Get cart",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/cart", "host": ["{{baseUrl}}"], "path": ["api", "cart"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Add item to cart",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"quantity\": 2\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/cart/add", "host": ["{{baseUrl}}"], "path": ["api", "cart", "add"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Update item quantity",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 3\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/cart/update/1", "host": ["{{baseUrl}}"], "path": ["api", "cart", "update", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Increase item quantity",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/api/cart/increase/1", "host": ["{{baseUrl}}"], "path": ["api", "cart", "increase", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Decrease item quantity",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/api/cart/decrease/1", "host": ["{{baseUrl}}"], "path": ["api", "cart", "decrease", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove item",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/api/cart/remove/1", "host": ["{{baseUrl}}"], "path": ["api", "cart", "remove", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Clear cart",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/api/cart/clear", "host": ["{{baseUrl}}"], "path": ["api", "cart", "clear"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Wishlist",
+      "item": [
+        {
+          "name": "Get wishlist",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/wishlist", "host": ["{{baseUrl}}"], "path": ["api", "wishlist"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Add to wishlist",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/api/wishlist/add/1", "host": ["{{baseUrl}}"], "path": ["api", "wishlist", "add", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove from wishlist",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/api/wishlist/remove/1", "host": ["{{baseUrl}}"], "path": ["api", "wishlist", "remove", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Move to cart",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/api/wishlist/move-to-cart/1", "host": ["{{baseUrl}}"], "path": ["api", "wishlist", "move-to-cart", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Check in wishlist",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/wishlist/check/1", "host": ["{{baseUrl}}"], "path": ["api", "wishlist", "check", "1"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Addresses",
+      "item": [
+        {
+          "name": "List addresses",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/addresses", "host": ["{{baseUrl}}"], "path": ["api", "addresses"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Create address",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Demo User\",\n  \"phone\": \"+91 9876543210\",\n  \"addressLine1\": \"12 MG Road\",\n  \"addressLine2\": \"Indiranagar\",\n  \"city\": \"Bengaluru\",\n  \"state\": \"Karnataka\",\n  \"postalCode\": \"560001\",\n  \"country\": \"India\",\n  \"defaultAddress\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/addresses", "host": ["{{baseUrl}}"], "path": ["api", "addresses"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Update address",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Demo User\",\n  \"phone\": \"+91 9876543210\",\n  \"addressLine1\": \"12 MG Road\",\n  \"addressLine2\": \"Indiranagar\",\n  \"city\": \"Bengaluru\",\n  \"state\": \"Karnataka\",\n  \"postalCode\": \"560038\",\n  \"country\": \"India\",\n  \"defaultAddress\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/addresses/1", "host": ["{{baseUrl}}"], "path": ["api", "addresses", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete address",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/api/addresses/1", "host": ["{{baseUrl}}"], "path": ["api", "addresses", "1"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Place order",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"addressId\": 1,\n  \"couponCode\": \"WELCOME10\",\n  \"paymentMethod\": \"CASH_ON_DELIVERY\",\n  \"items\": [\n    { \"productId\": 1, \"quantity\": 2 }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/orders", "host": ["{{baseUrl}}"], "path": ["api", "orders"] }
+          },
+          "response": []
+        },
+        {
+          "name": "My orders",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/orders?page=0&size=10", "host": ["{{baseUrl}}"], "path": ["api", "orders"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Get order by id",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/orders/1", "host": ["{{baseUrl}}"], "path": ["api", "orders", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel order",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/api/orders/1/cancel", "host": ["{{baseUrl}}"], "path": ["api", "orders", "1", "cancel"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel order (DELETE alias)",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/api/orders/1", "host": ["{{baseUrl}}"], "path": ["api", "orders", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Update order status (ADMIN)",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CONFIRMED\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/orders/1/status", "host": ["{{baseUrl}}"], "path": ["api", "orders", "1", "status"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "My payments",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/payments", "host": ["{{baseUrl}}"], "path": ["api", "payments"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Payment for order",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/payments/order/1", "host": ["{{baseUrl}}"], "path": ["api", "payments", "order", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Simulate payment status update",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"SUCCESS\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/payments/order/1", "host": ["{{baseUrl}}"], "path": ["api", "payments", "order", "1"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Reviews",
+      "item": [
+        {
+          "name": "Reviews for product",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/reviews/product/1?page=0&size=10", "host": ["{{baseUrl}}"], "path": ["api", "reviews", "product", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Product rating",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/reviews/product/1/rating", "host": ["{{baseUrl}}"], "path": ["api", "reviews", "product", "1", "rating"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Add review",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"rating\": 5,\n  \"title\": \"Beautiful!\",\n  \"comment\": \"Fresh and well packed.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/reviews", "host": ["{{baseUrl}}"], "path": ["api", "reviews"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Update review",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"rating\": 4,\n  \"title\": \"Beautiful!\",\n  \"comment\": \"Still great, minor petal damage.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/reviews/1", "host": ["{{baseUrl}}"], "path": ["api", "reviews", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete review",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/api/reviews/1", "host": ["{{baseUrl}}"], "path": ["api", "reviews", "1"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Coupons",
+      "item": [
+        {
+          "name": "Active coupons",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/coupons", "host": ["{{baseUrl}}"], "path": ["api", "coupons"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Validate coupon",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/coupons/validate?code=WELCOME10&orderAmount=1000",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "coupons", "validate"],
+              "query": [
+                { "key": "code", "value": "WELCOME10" },
+                { "key": "orderAmount", "value": "1000" }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Dashboard",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/admin/dashboard", "host": ["{{baseUrl}}"], "path": ["api", "admin", "dashboard"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Stats",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/admin/stats", "host": ["{{baseUrl}}"], "path": ["api", "admin", "stats"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Revenue",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/admin/revenue", "host": ["{{baseUrl}}"], "path": ["api", "admin", "revenue"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Users",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/admin/users?page=0&size=10", "host": ["{{baseUrl}}"], "path": ["api", "admin", "users"] }
+          },
+          "response": []
+        },
+        {
+          "name": "User by id",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/admin/users/1", "host": ["{{baseUrl}}"], "path": ["api", "admin", "users", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Update user role",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/1/role?roleName=ADMIN",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "users", "1", "role"],
+              "query": [ { "key": "roleName", "value": "ADMIN" } ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Enable/disable user",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/1/enabled?enabled=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "users", "1", "enabled"],
+              "query": [ { "key": "enabled", "value": "true" } ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "All products (admin)",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/admin/products?page=0&size=10", "host": ["{{baseUrl}}"], "path": ["api", "admin", "products"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Create product (admin)",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Lily Arrangement\",\n  \"description\": \"White lilies in a vase.\",\n  \"price\": 799.0,\n  \"stockQuantity\": 30,\n  \"categoryId\": 1,\n  \"featured\": false,\n  \"active\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/admin/products", "host": ["{{baseUrl}}"], "path": ["api", "admin", "products"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Update product (admin)",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Lily Arrangement\",\n  \"description\": \"White lilies in a vase, updated.\",\n  \"price\": 849.0,\n  \"stockQuantity\": 25,\n  \"categoryId\": 1,\n  \"featured\": false,\n  \"active\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/admin/products/1", "host": ["{{baseUrl}}"], "path": ["api", "admin", "products", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Upload product image",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [ { "key": "file", "type": "file", "src": "" } ]
+            },
+            "url": { "raw": "{{baseUrl}}/api/admin/products/1/image", "host": ["{{baseUrl}}"], "path": ["api", "admin", "products", "1", "image"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete product (admin)",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/api/admin/products/1", "host": ["{{baseUrl}}"], "path": ["api", "admin", "products", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Create category (admin)",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plants\",\n  \"description\": \"Indoor and outdoor plants.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/admin/categories", "host": ["{{baseUrl}}"], "path": ["api", "admin", "categories"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Update category (admin)",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plants\",\n  \"description\": \"Indoor and outdoor plants, updated.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/admin/categories/1", "host": ["{{baseUrl}}"], "path": ["api", "admin", "categories", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete category (admin)",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/api/admin/categories/1", "host": ["{{baseUrl}}"], "path": ["api", "admin", "categories", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "All orders (admin)",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/admin/orders?page=0&size=10", "host": ["{{baseUrl}}"], "path": ["api", "admin", "orders"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Order by id (admin)",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/admin/orders/1", "host": ["{{baseUrl}}"], "path": ["api", "admin", "orders", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Update order status (admin)",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PREPARING\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/admin/orders/1/status", "host": ["{{baseUrl}}"], "path": ["api", "admin", "orders", "1", "status"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Create coupon (admin)",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"WELCOME10\",\n  \"description\": \"10% off your first order\",\n  \"discountType\": \"PERCENTAGE\",\n  \"discountValue\": 10.0,\n  \"minimumOrderAmount\": 499.0,\n  \"maxDiscountAmount\": 500.0,\n  \"startDate\": \"2026-08-01\",\n  \"expiryDate\": \"2026-12-31\",\n  \"usageLimit\": 1000,\n  \"active\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/admin/coupons", "host": ["{{baseUrl}}"], "path": ["api", "admin", "coupons"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Update coupon (admin)",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"WELCOME10\",\n  \"description\": \"10% off your first order\",\n  \"discountType\": \"PERCENTAGE\",\n  \"discountValue\": 10.0,\n  \"minimumOrderAmount\": 499.0,\n  \"maxDiscountAmount\": 500.0,\n  \"expiryDate\": \"2026-12-31\",\n  \"usageLimit\": 2000,\n  \"active\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/admin/coupons/1", "host": ["{{baseUrl}}"], "path": ["api", "admin", "coupons", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete coupon (admin)",
+          "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{adminToken}}", "type": "string" } ] },
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/api/admin/coupons/1", "host": ["{{baseUrl}}"], "path": ["api", "admin", "coupons", "1"] }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
